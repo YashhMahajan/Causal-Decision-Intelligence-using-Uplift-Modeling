@@ -75,6 +75,9 @@ in the repo). `datasets/phase 1 - Main Development/Digital Marketing Campaign
 Dataset.xlsx` is synthetic with post-treatment columns and non-random exposure —
 **not** a valid causal dataset; ignored except as a schema fixture.
 
+## Try the app
+Double-click `run_gui.command` (Mac) or `run_gui.bat` (Windows). Full steps in [START_HERE.md](START_HERE.md).
+
 ## Project docs
 - [docs/knowledge_base_1.md](docs/knowledge_base_1.md) — platform spec
 - [docs/dataset_guide.md](docs/dataset_guide.md) — dataset strategy

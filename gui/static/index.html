@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uplift Lab</title>
+<meta name="description" content="Find the customers a campaign actually changes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='9' fill='%230E9F7E' fill-opacity='.85'/%3E%3Ccircle cx='20' cy='16' r='9' fill='%23F0603B' fill-opacity='.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wash" aria-hidden="true"></div>
+
+<main class="stage" id="stage">
+  <canvas id="field" aria-label="Map of customers sorted by how much an email changes their behaviour"></canvas>
+  <div class="chip" id="datasetChip"><span class="live"></span><span id="chipText">Loading experiment…</span></div>
+  <div class="legend" id="legend" hidden>
+    <span><i style="--c:var(--green)"></i>Persuadables</span>
+    <span><i style="--c:var(--blue)"></i>Sure things</span>
+    <span><i style="--c:var(--slate)"></i>Lost causes</span>
+    <span><i style="--c:var(--coral)"></i>Sleeping dogs</span>
+    <span class="ring-key"><b></b>Bought in the experiment</span>
+  </div>
+  <div class="empty" id="empty">
+    <p>2,200 real customers, waiting.</p>
+    <small>Run the analysis and watch them sort themselves.</small>
+  </div>
+  <div class="tip" id="tip" hidden></div>
+  <aside class="inspector" id="insp" hidden aria-live="polite"></aside>
+</main>
+
+<aside class="rail" id="rail">
+  <header class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="9" fill="#0E9F7E" fill-opacity=".85"/><circle cx="20" cy="16" r="9" fill="#F0603B" fill-opacity=".8"/></svg>
+    <div><strong>Uplift Lab</strong><span>Causal decision intelligence</span></div>
+  </header>
+
+  <section class="intro">
+    <h1>Who does the email <em>actually</em> change?</h1>
+    <p>Most models find who will buy anyway. This one finds who buys <em>because</em> we emailed, then picks the best customers for your budget.</p>
+  </section>
+
+  <section class="control">
+    <div class="label">Method</div>
+    <div class="seg" id="learners" role="radiogroup" aria-label="Method"></div>
+    <p class="blurb" id="blurb"></p>
+    <button class="run" id="run" type="button"><span id="runLabel">Run causal analysis</span></button>
+  </section>
+
+  <section class="pipeline" id="pipeline" aria-live="polite"><div class="stepsum" id="stepsum" hidden><span id="sumText"></span><button class="linkbtn" id="stepsToggle" type="button">Show steps</button></div><ol id="steps"></ol></section>
+  <div class="error" id="error" hidden></div>
+
+  <div id="results" hidden></div>
+
+  <footer class="foot">Everything here is computed on a randomized experiment: customers were emailed or held back by coin flip, so the comparison between them is fair. Cost per email is an assumption you can change.</footer>
+</aside>
+
+<script src="app.js"></script>
+</body>
+</html>
