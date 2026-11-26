@@ -37,6 +37,20 @@ def incremental_curve(score, t, y, points: int = 101):
     return out
 
 
+def prefix_sums(score, values, points: int = 101):
+    """Running totals of each column of `values` over the top k% of customers by `score`,
+    k = 0..100, using the same ordering and cut points as `incremental_curve`.
+    Returns (counts, sums) with shapes (points,) and (points, n_columns)."""
+    score = np.asarray(score)
+    V = np.asarray(values, dtype=float)
+    V = V[:, None] if V.ndim == 1 else V
+    n = len(score)
+    order = np.argsort(-score, kind="stable")
+    cs = np.vstack([np.zeros((1, V.shape[1])), np.cumsum(V[order], axis=0)])
+    idx = np.round(np.linspace(0, n, points)).astype(int)
+    return idx, cs[idx]
+
+
 def qini_coefficient(curve):
     """Area between the model curve and the random-targeting diagonal, as a share of the
     population (units: incremental outcomes per customer). Positive = beats random."""

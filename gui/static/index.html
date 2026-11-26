@@ -16,6 +16,12 @@
 
 <main class="stage" id="stage">
   <canvas id="field" aria-label="Map of customers sorted by how much an email changes their behaviour"></canvas>
+  <nav class="views" id="views" role="tablist" aria-label="Views">
+    <button type="button" role="tab" data-v="map" aria-selected="true">Customer map</button>
+    <button type="button" role="tab" data-v="cust" aria-selected="false">Customer impact</button>
+    <button type="button" role="tab" data-v="ops" aria-selected="false">Operations &amp; decisions</button>
+  </nav>
+  <section class="board" id="board" hidden aria-live="polite"></section>
   <div class="chip" id="datasetChip"><span class="live"></span><span id="chipText">Loading experiment…</span></div>
   <div class="legend" id="legend" hidden>
     <span><i style="--c:var(--green)"></i>Persuadables</span>
@@ -55,7 +61,7 @@
 
   <div id="results" hidden></div>
 
-  <footer class="foot">Everything here is computed on a randomized experiment: customers were emailed or held back by coin flip, so the comparison between them is fair. Cost per email is an assumption you can change.</footer>
+  <footer class="foot">Everything here is computed on a randomized experiment: customers were emailed or held back by coin flip, so the comparison between them is fair. Cost per email is an assumption you can change. The dashboards also use business assumptions the experiment can't measure (margin, unsubscribes, benchmarks). Those are marked <b>synthetic</b> and can be edited under Operations.</footer>
 </aside>
 
 <script src="app.js"></script>

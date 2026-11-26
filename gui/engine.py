@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.evaluation.uplift_metrics import (SEGMENTS, decile_table, incremental_curve,  # noqa: E402
-                                           qini_bootstrap, segment_assign, segment_table)
+                                           prefix_sums, qini_bootstrap, segment_assign, segment_table)
 from src.learners.meta import LEARNERS  # noqa: E402
 
 DATA = ROOT / "data" / "processed" / "hillstrom"
@@ -34,7 +34,16 @@ STEPS = [
     ("segment", "Sort customers into four groups", None),
     ("evaluate", "Test it against reality", "Uses customers the model never saw"),
     ("policy", "Price the targeting decision", "Email fewer people, keep the gain"),
+    ("business", "Map it to customer and company metrics", "Visits, purchases, cost and profit for every plan"),
 ]
+
+# Other ways a company could pick who to email, compared against the causal plan.
+# Each is a ranking score over customers; the plan emails the top k% of it.
+PLANS = {
+    "uplift": "Causal uplift (this model)",
+    "response": "Purchase-likelihood model",
+    "rfm": "RFM rule (recent, high spend)",
+}
 
 
 class Engine:
@@ -160,6 +169,10 @@ class Engine:
         spend = incremental_curve(tau, tte, ste)
         done(f"Best cut-off: email the top {int(np.argmax(conv))}%")
 
+        done = self._step(job, "business")
+        biz, rfm, tauv = self._business(name, Xtr, ttr, Xte, tau, p0, p1, seg, tte, yte, ste)
+        done(f"Visit lift {tauv.mean() * 100:+.1f} pts per email · {len(PLANS)} targeting plans compared")
+
         rng = np.random.default_rng(7)
         idx = np.sort(rng.choice(n, size=min(SAMPLE_POINTS, n), replace=False))
         chan = np.where(te["channel_Web"].values[idx] == 1, "Web",
@@ -174,15 +187,52 @@ class Engine:
             "randomized": {"ok": ok, "auc": float(auc), "smd": float(smd)},
             "eps": eps, "qini": {"coef": coef, "lo": lo, "hi": hi, "p_positive": p_pos},
             "curves": {"conv": rnd(conv, 3), "spend": rnd(spend, 2)},
-            "deciles": deciles, "segments": segs,
+            "deciles": deciles, "segments": segs, "biz": biz,
             "pts": {
                 "tau": rnd(tau[idx]), "p0": rnd(p0[idx]), "p1": rnd(p1[idx]), "seg": seg[idx].tolist(),
                 "t": tte[idx].tolist(), "y": yte[idx].tolist(),
                 "recency": te["recency"].values[idx].tolist(), "history": rnd(te["history"].values[idx], 2),
                 "newbie": te["newbie"].values[idx].tolist(), "mens": te["mens"].values[idx].tolist(),
                 "womens": te["womens"].values[idx].tolist(), "channel": chan.tolist(), "zip": zipc.tolist(),
+                "rfm": rnd(rfm[idx], 4), "tauv": rnd(tauv[idx]),
             },
         }
+
+    def _business(self, name, Xtr, ttr, Xte, tau, p0, p1, seg, tte, yte, ste):
+        """Everything the customer and operations dashboards need, for every targeting plan.
+
+        For each plan (a ranking of the held-out customers) and each cut-off k = 0..100%, running
+        totals over the customers that plan would email: the causal model's predicted extra purchases
+        (sum of tau), predicted purchases among them (sum of p1), predicted extra visits (a second
+        learner fitted on `visit`), predicted purchases lost to negative effects, and how many of each
+        segment get emailed. `mconv` / `mspend` are the same plans measured on the randomized holdout,
+        so the browser can show projection and measurement side by side. Money and list-health
+        assumptions (margin, unsubscribes) are applied in the browser, where the user can change them."""
+        te = self.test
+        vmodel = LEARNERS[name]().fit(Xtr, ttr, self.train["visit"].values)
+        tauv = vmodel.predict(Xte)["tau"]
+        z = lambda a: (a - a.mean()) / (a.std() + 1e-9)  # noqa: E731
+        rfm = -z(te["recency"].values.astype(float)) + z(te["history_log1p"].values)
+        scores = {"uplift": tau, "response": p1, "rfm": rfm}
+        V = np.column_stack([tau, p1, tauv, np.minimum(tau, 0)] + [(seg == s) for s in range(4)])
+        rnd = lambda a, d=4: np.round(np.asarray(a, dtype=float), d).tolist()  # noqa: E731
+        cum = {}
+        for key, sc in scores.items():
+            idx, cs = prefix_sums(sc, V)
+            cum[key] = {
+                "n": idx.tolist(), "tau": rnd(cs[:, 0]), "p1": rnd(cs[:, 1]), "tauv": rnd(cs[:, 2]),
+                "harm": rnd(cs[:, 3]), "seg": [np.round(cs[:, 4 + s]).astype(int).tolist() for s in range(4)],
+                "mconv": rnd(incremental_curve(sc, tte, yte), 3), "mspend": rnd(incremental_curve(sc, tte, ste), 2),
+            }
+        both = pd.concat([self.train, self.test])
+        bought = both["conversion"].values == 1
+        ctrl = both["T"].values == 0
+        return {
+            "plans": PLANS, "cum": cum,
+            "aov": float(both["spend"].values[bought].mean()),          # average order value of a purchase
+            "p0_sum": float(p0.sum()),                                 # purchases that happen with no email at all
+            "visit_base": float(both["visit"].values[ctrl].mean()),    # site-visit rate with no email
+        }, rfm, tauv
 
     # ------------------------------------------------------------ what-if
     def whatif(self, learner: str, f: dict):

@@ -28,6 +28,10 @@ Your browser opens by itself at **http://127.0.0.1:8765**. If it doesn't, paste 
 2. Press **Run causal analysis**. Watch the steps tick off, then the customer dots sort themselves into groups.
 3. Drag the **"Who should get the email?"** slider. Dots outside your selection fade, and the numbers update.
 4. **Click any dot** to see that customer. Change their recency, spend or channel and watch the predicted lift change.
+5. Use the tabs at the top of the map to see **what changed** once the company switches to causal targeting:
+   - **Customer impact**: what customers experience. Emails received, customers left alone, extra purchases and visits, purchase rate, Sleeping dogs no longer emailed, unsubscribes and complaints, how each of the four groups is treated, and a profile of who gets the email now.
+   - **Operations & decisions**: what the company decides and earns. The recommended send/skip decision for each group, spend, revenue, profit, ROI, cost per extra purchase, wasted spend, a profit curve at every cut-off, and the causal plan next to the alternatives (email everyone, random, an RFM rule, a purchase-likelihood model).
+   Every number shows **before → after** and the change (added, removed, increased, reduced). Pick what "before" means with the chips at the top. The slider there is the same one as in the side panel.
 
 ## 4. Stop it
 Close the black window, or press **Ctrl+C** in it.
@@ -46,6 +50,8 @@ Close the black window, or press **Ctrl+C** in it.
 - **The result to trust:** the model's average lift per email (+0.49 points) matches what the experiment measured (+0.50). That is the correctness check.
 - **The result to be honest about:** only about 1 in 110 customers buys, so the data can't yet prove the model ranks customers better than chance. The app says "Not proven" rather than hiding it. Fixing that is the next stage of the project (see `docs/build_roadmap.md`).
 - **Cost per email ($0.10) is an assumption.** Change it in the app.
+- **The dashboards project, the experiment checks.** Dashboard counts come from the model's estimate for each held-out customer, scaled to the list size you set. The plan table also shows what each plan *measured* on the held-out experiment, so you can see where the two agree.
+- **Anything marked *synthetic* is assumed, not measured:** gross margin, unsubscribe and complaint rates, profit lost per unsubscribe, the industry benchmarks, and the week-to-week noise in the rollout charts. Edit them under Operations → Assumptions.
 
 ## For developers
 - Engine: `gui/engine.py`. It calls the real library code in `src/learners/` and `src/evaluation/`. Server: `gui/server.py` (standard library only). Front end: `gui/static/`.

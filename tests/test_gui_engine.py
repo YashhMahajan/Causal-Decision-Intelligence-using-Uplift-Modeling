@@ -36,3 +36,21 @@ def test_whatif_changes_with_inputs_and_requires_a_run():
     assert a["tau"] != b["tau"] and abs(a["p1"] - a["p0"] - a["tau"]) < 1e-9
     with pytest.raises(ValueError):
         ENGINE.whatif("nope", base)
+
+
+def test_business_metrics_cover_every_plan_and_agree_at_full_send():
+    r = _run("T")["result"]
+    b = r["biz"]
+    assert set(b["cum"]) == {"uplift", "response", "rfm"}
+    full = {k: c["tau"][100] for k, c in b["cum"].items()}
+    # Emailing everyone is the same plan whatever the ranking, so the totals must agree.
+    assert max(full.values()) - min(full.values()) < 1e-6
+    for c in b["cum"].values():
+        assert c["n"][0] == 0 and c["n"][100] == r["n_test"]
+        assert sum(seg[100] for seg in c["seg"]) == r["n_test"]
+        assert c["mconv"][100] == pytest.approx(r["curves"]["conv"][100], abs=1e-3)   # measured, everyone emailed
+    # The causal plan emails Persuadables first, so at any cut-off it reaches at least as many as the other plans.
+    for k in (20, 40, 60):
+        assert b["cum"]["uplift"]["seg"][0][k] >= max(b["cum"]["response"]["seg"][0][k], b["cum"]["rfm"]["seg"][0][k])
+    assert b["aov"] > 0 and 0 < b["visit_base"] < 1 and b["p0_sum"] > 0
+    assert len(r["pts"]["rfm"]) == len(r["pts"]["tau"]) == len(r["pts"]["tauv"])

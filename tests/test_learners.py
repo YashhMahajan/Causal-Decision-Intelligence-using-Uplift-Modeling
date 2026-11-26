@@ -47,3 +47,12 @@ def test_deciles_monotone_for_oracle_scores():
 def test_segments_cover_everyone():
     seg = segment_assign(np.array([0.1, -0.1, 0.01, 0.01]), np.array([0.1, 0.1, 0.9, 0.0]), 0.05)
     assert seg.tolist() == [0, 3, 1, 2]
+
+
+def test_prefix_sums_match_incremental_curve_cut_points():
+    from src.evaluation.uplift_metrics import prefix_sums
+    score = np.array([0.1, 0.9, 0.5, 0.7])
+    idx, cs = prefix_sums(score, np.column_stack([np.ones(4), [1, 2, 3, 4]]), points=5)
+    assert idx.tolist() == [0, 1, 2, 3, 4]
+    assert cs[:, 0].tolist() == [0, 1, 2, 3, 4]
+    assert cs[:, 1].tolist() == [0, 2, 6, 9, 10]          # order by score: 0.9 (2), 0.7 (4), 0.5 (3), 0.1 (1)
