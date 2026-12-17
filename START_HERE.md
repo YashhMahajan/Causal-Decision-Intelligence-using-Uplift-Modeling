@@ -33,6 +33,20 @@ Your browser opens by itself at **http://127.0.0.1:8765**. If it doesn't, paste 
    - **Operations & decisions**: what the company decides and earns. The recommended send/skip decision for each group, spend, revenue, profit, ROI, cost per extra purchase, wasted spend, a profit curve at every cut-off, and the causal plan next to the alternatives (email everyone, random, an RFM rule, a purchase-likelihood model).
    Every number shows **before → after** and the change (added, removed, increased, reduced). Pick what "before" means with the chips at the top. The slider there is the same one as in the side panel.
 
+### Make a decision
+Press **Decide** at the top of the side panel, then pick an experiment (Hillstrom, X5 or Lenta).
+
+1. **Model Lab**: choose a result, a comparison and a method, then press **Train model**. It says plainly whether the ranking beats picking people at random. Press **Use this** to make a model active.
+2. **Scoring**: change one customer's details and watch the estimate move, or upload a CSV. Download the template to see the columns. Bad rows are listed with the reason.
+3. **Targeting**: enter your cost, value and budget. You get a ranked list, its expected profit with a range, and a downloadable report.
+4. **Segments**: what the experiment measured in each customer group.
+5. **Experiments**: how many customers a test needs, and whether a split went as planned.
+6. **History**: every model, scored file and plan, with downloads.
+
+Hillstrom works straight away. X5 and Lenta need preparing once. The app shows the exact commands, which need Python 3.11 or newer. The Lenta download currently fails because its public mirror refuses access.
+
+Everything you make is saved in `uplift_runs/` on your computer.
+
 ## 4. Stop it
 Close the black window, or press **Ctrl+C** in it.
 
@@ -43,6 +57,9 @@ Close the black window, or press **Ctrl+C** in it.
 | "Install failed" | Check your internet and start again. It resumes. |
 | Page says "Could not load the experiment data" | Run `git pull`. The data files `data/processed/hillstrom/train.parquet` and `test.parquet` must exist. If they are missing: `pip install -e .` then `python -m causal_prep.run hillstrom`. |
 | Address already in use | The app picks the next free port and prints the address. Use that one. |
+| "has not been prepared on this computer" | Run the commands shown on that screen, then press **Check again**. |
+| A model "can't be opened" | It was trained with other package versions. Train it again in Model Lab. |
+| Anything else in Decide | Details are in `uplift_runs/app.log`. |
 | Anything else | Copy the text from the black window and send it to the team. |
 
 ## What you are looking at
@@ -54,5 +71,6 @@ Close the black window, or press **Ctrl+C** in it.
 - **Anything marked *synthetic* is assumed, not measured:** gross margin, unsubscribe and complaint rates, profit lost per unsubscribe, the industry benchmarks, and the week-to-week noise in the rollout charts. Edit them under Operations → Assumptions.
 
 ## For developers
+- Decide screens: logic in `src/causal_uplift/`, routes in `gui/decision_api.py`, pages in `gui/static/dp/`. See `docs/codebase_map.md` and `docs/decisions.md`.
 - Engine: `gui/engine.py`. It calls the real library code in `src/learners/` and `src/evaluation/`. Server: `gui/server.py` (standard library only). Front end: `gui/static/`.
 - Tests: `python -m pytest -q`.
