@@ -18,3 +18,6 @@ data/raw/lenta/*.csv.gz
 !data/raw/**/README.md
 .pytest_cache/
 mlruns/
+
+# models, scored files, decisions and logs written by the app
+uplift_runs/

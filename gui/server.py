@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from gui import decision_api
 from gui.engine import ENGINE
 
 STATIC = Path(__file__).parent / "static"
@@ -45,6 +46,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         u = urlparse(self.path)
+        if u.path.startswith(decision_api.PREFIX):
+            return decision_api.handle(self, "GET", u)
         try:
             if u.path == "/api/meta":
                 return self._json(ENGINE.meta())
@@ -71,6 +74,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         u = urlparse(self.path)
+        if u.path.startswith(decision_api.PREFIX):
+            return decision_api.handle(self, "POST", u)
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             if u.path == "/api/run":

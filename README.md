@@ -1,11 +1,24 @@
 # Causal Decision Intelligence using Uplift Modeling
 
-Causal-safe, reproducible **preprocessing** for uplift / heterogeneous-treatment-
-effect modelling across three real marketing RCTs. **No models are trained yet** —
-this repo currently delivers audited, leakage-safe, modelling-ready datasets plus
-the diagnostics that justify them.
+Finds the customers a campaign actually changes, using three real marketing
+experiments, and turns that into a contact list with an expected profit and range.
 
-See `docs/knowledge_base_1.md` (platform spec) and `docs/dataset_guide.md`
+- **Preprocessing** (`src/causal_prep`): audited, leakage-safe train and test data.
+- **Decision engine** (`src/causal_uplift`): S, T and X learners, Qini/AUUC/uplift@k
+  with ranges, scoring, budget optimizer, segments and experiment tools.
+- **App** (`gui`): run `./run_gui.sh`, or see [START_HERE.md](START_HERE.md).
+
+What the held-out customers show so far:
+
+| Experiment | Result | Does ranking beat random targeting? |
+|---|---|---|
+| Hillstrom | Purchase | Not shown. Only about 0.9% of customers buy, so the data is too noisy |
+| Hillstrom | Site visit, any email | Yes, for all three learners |
+| Hillstrom | Site visit, best email per customer | Not shown, nor is it shown to beat sending everyone the men's email |
+| X5 | Purchase | Yes, for all three learners |
+| Lenta | Response | Not run: the public download currently returns 403 |
+
+See `docs/codebase_map.md` for the code, `docs/decisions.md` for choices and limits, `docs/knowledge_base_1.md` (platform spec) and `docs/dataset_guide.md`
 (dataset strategy) for project context.
 
 ## Datasets
@@ -23,6 +36,9 @@ data/
   raw/            immutable inputs (symlinks into datasets/ for Hillstrom & X5; downloaded .csv.gz for Lenta)
   interim/        cleaned, pre-encoding frames  (git-ignored, regenerable)
   processed/      model-ready train/test parquet (git-ignored, regenerable)
+src/causal_uplift/  the decision engine (see docs/codebase_map.md)
+gui/              the app: server, Explore screens, Decide screens (static/dp/)
+uplift_runs/      models, scored files, plans, log (git-ignored, written by the app)
 src/causal_prep/  the pipeline
   config.py       paths, seed, thresholds
   common.py       shared machinery: DatasetSpec, audit, split, fit/transform/save, validation, diagnostics
