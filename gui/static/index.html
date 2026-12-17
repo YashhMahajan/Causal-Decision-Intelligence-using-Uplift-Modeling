@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="dp/dp.css">
 </head>
 <body>
 <div class="wash" aria-hidden="true"></div>
@@ -43,6 +44,7 @@
     <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="9" fill="#0E9F7E" fill-opacity=".85"/><circle cx="20" cy="16" r="9" fill="#F0603B" fill-opacity=".8"/></svg>
     <div><strong>Uplift Lab</strong><span>Causal decision intelligence</span></div>
   </header>
+  <nav class="seg modes" aria-label="Workspace"><button type="button" aria-current="page">Explore</button><button type="button" data-dp="models">Decide</button></nav>
 
   <section class="intro">
     <h1>Who does the email <em>actually</em> change?</h1>
@@ -64,6 +66,15 @@
   <footer class="foot">Everything here is computed on a randomized experiment: customers were emailed or held back by coin flip, so the comparison between them is fair. Cost per email is an assumption you can change. The dashboards also use business assumptions the experiment can't measure (margin, unsubscribes, benchmarks). Those are marked <b>synthetic</b> and can be edited under Operations.</footer>
 </aside>
 
+<div id="dp" hidden></div>
+
 <script src="app.js"></script>
+<script src="dp/core.js"></script>
+<script src="dp/models.js"></script>
+<script src="dp/score.js"></script>
+<script src="dp/target.js"></script>
+<script src="dp/segments.js"></script>
+<script src="dp/experiment.js"></script>
+<script src="dp/history.js"></script>
 </body>
 </html>
