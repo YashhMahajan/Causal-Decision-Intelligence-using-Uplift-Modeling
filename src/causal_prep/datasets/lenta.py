@@ -85,7 +85,9 @@ def clean(df_raw: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-_NUM = _numeric_covariates()
+# The column list comes from the raw file's header. Without the (git-ignored) download the list is
+# empty, so importing the registry still works for the other datasets; load_raw() then raises.
+_NUM = _numeric_covariates() if C.RAW_FILES["lenta"].exists() else []
 
 SPEC = DatasetSpec(
     name=NAME,
